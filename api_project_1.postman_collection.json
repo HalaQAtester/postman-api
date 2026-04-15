@@ -1,0 +1,344 @@
+{
+  "info": {
+    "_postman_id": "cf34560e-b3d9-4779-9b1e-99822210f81a",
+    "name": "API Automation Project 1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53151158",
+    "_collection_link": "https://go.postman.co/collection/53151158-cf34560e-b3d9-4779-9b1e-99822210f81a?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get users",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{api-token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "pub_90bdf632713933d493e93922e9565353fb36144ee810f0d87bcef13282638144",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login(extract token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Parse the JSON response so Postman can read the data\r",
+              "var jsonData = pm.response.json();\r",
+              "\r",
+              "// 2. Extract the 'token' field from the response\r",
+              "var extractedToken = jsonData.token;\r",
+              "\r",
+              "// 3. Save it to your active Environment as a variable named 'token'\r",
+              "pm.environment.set(\"token\", extractedToken);\r",
+              "\r",
+              "// 4. Optional: Add a test to confirm the token was actually received\r",
+              "pm.test(\"Token is present in response\", function () {\r",
+              "    pm.expect(jsonData.token).to.not.be.undefined;\r",
+              "    console.log('The token value is: ', extractedToken)\r",
+              "    console.log('The token value is: ', pm.environment.get('token'))\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "// 1. Create a new Date object\r",
+              "const now = new Date();\r",
+              "\r",
+              "// 2. Helper function to add a leading zero to single digits\r",
+              "const pad = (n) => (n < 10 ? '0' + n : n);\r",
+              "\r",
+              "// 3. Extract the date components\r",
+              "const month = pad(now.getMonth() + 1); // Months are 0-indexed\r",
+              "const day = pad(now.getDate());\r",
+              "const year = now.getFullYear();\r",
+              "const hours = pad(now.getHours());\r",
+              "const minutes = pad(now.getMinutes());\r",
+              "const seconds = pad(now.getSeconds());\r",
+              "\r",
+              "// 4. Construct the formatted string\r",
+              "const formattedTime = `${month}-${day}-${year} ${hours}:${minutes}:${seconds}`;\r",
+              "\r",
+              "// 5. Save it to your environment\r",
+              "pm.environment.set(\"time now\", formattedTime);\r",
+              "\r",
+              "// 6. Optional: Log it to the console to verify\r",
+              "console.log(\"Current Time Generated: \" + formattedTime);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "pub_90bdf632713933d493e93922e9565353fb36144ee810f0d87bcef13282638144",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\": \"eve.holt@reqres.in\",\r\n    \"password\": \"cityslicka\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create users",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Parse the JSON response body\r",
+              "var jsonData = pm.response.json();\r",
+              "\r",
+              "// 2. Extract the 'id' from the response\r",
+              "var userId = jsonData.id;\r",
+              "\r",
+              "// 3. Save the 'id' to your environment variables as 'userid'\r",
+              "pm.environment.set(\"userid\", userId);\r",
+              "\r",
+              "// 4. Print the ID to the Postman Console for debugging\r",
+              "console.log(\"The newly created User ID is: \" + userId);\r",
+              "\r",
+              "// 5. Validation Test (Good practice for automation)\r",
+              "pm.test(\"User created successfully and ID is stored\", function () {\r",
+              "    pm.expect(userId).to.not.be.null;\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([200,201]);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "pub_90bdf632713933d493e93922e9565353fb36144ee810f0d87bcef13282638144",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Nihala\",\r\n    \"job\": \"SDET\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "pub_90bdf632713933d493e93922e9565353fb36144ee810f0d87bcef13282638144",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Nihala TP\",\r\n    \"job\": \"SDET\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{userid}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{userid}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 204\", function () {\r",
+              "    pm.response.to.have.status(204);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "pub_90bdf632713933d493e93922e9565353fb36144ee810f0d87bcef13282638144",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{userid}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{userid}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "basUrl",
+      "value": ""
+    }
+  ]
+}
